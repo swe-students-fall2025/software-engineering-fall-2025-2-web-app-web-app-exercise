@@ -2,6 +2,10 @@
 
 A little exercise to build a web application following an agile development process. See the [instructions](instructions.md) for more detail.
 
+## Setup
+
+Install the required dependencies (ex: `pymongo`) in a python venv.
+
 ## Product vision statement
 
 See instructions. Delete this line and place the Product Vision Statement here.
@@ -16,4 +20,4 @@ See instructions. Delete this line and place instructions to download, configure
 
 ## Task boards
 
-See instructions. Delete this line and place a link to the task boards here.
+https://github.com/orgs/swe-students-fall2025/projects/36/views/1
