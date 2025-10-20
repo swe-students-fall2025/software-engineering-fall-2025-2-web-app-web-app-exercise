@@ -1,0 +1,32 @@
+[[source]]
+url = "https://pypi.org/simple"
+verify_ssl = true
+name = "pypi"
+
+[packages]
+blinker = "*"
+click = "*"
+flask-debugtoolbar = "*"
+itsdangerous = "*"
+jinja2 = "*"
+markupsafe = "*"
+pytest = "*"
+pytest-flask = "*"
+coverage = "*"
+dnspython = "*"
+certifi = "*"
+gunicorn = "*"
+flask = "*"
+python-dotenv = "*"
+flask-login = "*"
+pymongo = "*"
+<<<<<<< HEAD
+ngrok = "*"
+=======
+colorama = "*"
+>>>>>>> 8759005e571067228933f751c52b3ce88f8954f5
+
+[dev-packages]
+
+[requires]
+python_version = "3.13"
