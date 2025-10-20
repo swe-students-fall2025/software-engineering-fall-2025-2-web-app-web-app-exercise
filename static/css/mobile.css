@@ -1,0 +1,23 @@
+/* LoopU Purple Theme */
+:root { --primary:#7C4DFF; --primary-dark:#6a3de8; --text:#333; --muted:#666; --bg:#fff; }
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--text)}
+.header{padding:16px 12px;text-align:center;border-bottom:1px solid #eee}
+.intro{color:var(--muted);margin:0}
+.container{padding:12px 12px 70px}
+.nav{display:flex;gap:12px;justify-content:center;border-top:1px solid #eee;padding:10px 12px;position:fixed;bottom:0;left:0;right:0;background:#fff}
+.nav a{text-decoration:none;color:var(--primary);padding:6px 8px;border-radius:8px}
+.nav a:hover{background:#f5f2ff}
+.form{display:flex;flex-direction:column;gap:10px}
+.form input,.form textarea{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px}
+.btn{background:var(--primary);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--primary-dark)}
+.btn.btn-danger{background:#dc3545}
+.search-bar{display:flex;gap:8px;justify-content:center;margin:12px 0}
+.search-bar input{flex:1;max-width:520px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+.card{padding:12px;border:1px solid #eee;border-radius:12px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.title a{color:#5b3cc4;text-decoration:none}
+.price{color:var(--primary);font-weight:700}
+.flash-wrap{padding:8px 12px}
+.flash{background:#f5f2ff;color:#5b3cc4;border:1px solid #e9e2ff;padding:8px 12px;border-radius:8px;margin:6px 0}
+.row-btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
