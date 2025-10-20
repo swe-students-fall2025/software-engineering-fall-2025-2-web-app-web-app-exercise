@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>My Posts - CasaConnect</title>
+        <link rel="stylesheet" href="style_revised.css"/>
+        <link rel="stylesheet" href="common_style.css"/>
+    </head>
+    
+    
+
+    <body>
+        <div class="screen">
+            <div class="phone profile-posts">
+                <div class="topbar">
+                <button class="btn-back" type="button" onclick="smartBack()">Back</button>
+                </div>
+                <h1>&nbsp;&nbsp;&nbsp;</h1>
+
+
+                <h1>My Posts</h1>
+
+                <div class="list">
+                    <article class="post-card">
+                        <div class="post-header">
+                            <strong>Loading...</strong> 
+                            <div class="badges">
+                                <span class="badge">Loading...</span>
+                            </div>
+                        </div>
+                        <p class="post-body">Loading your posts...</p>
+                    </article>
+                </div>
+                <p id="no-posts" class="muted" style="display: none">You haven't posted anything yet.</p>
+                <a class="btn block mt-2" href="additem.html">Create a post</a>
+
+                <script>
+                    // Check authentication status first
+                    async function checkAuth() {
+                        try {
+                            // Use consistent URL (same as profile.html)
+                            const baseUrl = localStorage.getItem('apiBaseUrl') || 'http://127.0.0.1:5000';
+                            console.log('Using API base URL:', baseUrl);
+                            
+                            const response = await fetch(`${baseUrl}/api/users/profile`, {
+                                method: 'GET',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Accept': 'application/json',
+                                    'Origin': window.location.origin
+                                },
+                                credentials: 'include',
+                                mode: 'cors',
+                                cache: 'no-store'
+                            });
+                            
+                            console.log('Auth response status:', response.status);
+
+                            if (response.status === 401 || response.status === 403) {
+                                console.error('Authentication failed:', response.status);
+                                window.location.href = 'login.html';
+                                return false;
+                            }
+
+                            if (!response.ok) {
+                                throw new Error('Failed to verify authentication');
+                            }
+                            
+                            // Get the user data to maintain session consistency
+                            const userData = await response.json();
+                            console.log('User data received:', userData);
+                            
+                            // Use data.id which is the format returned by the API
+                            return userData.data.id;
+                        } catch (error) {
+                            console.error('Auth check failed:', error);
+                            window.location.href = 'login.html';
+                            return false;
+                        }
+                    }
+
+                    async function loadPosts() {
+                        try {
+                            // First verify authentication and get user ID
+                            const userId = await checkAuth();
+                            if (!userId) {
+                                console.error('Failed to get authenticated user ID');
+                                window.location.href = 'login.html';
+                                return;
+                            }
+                            
+                            console.log('Authenticated user ID:', userId);
+                            
+                            // Use consistent URL from localStorage or fallback
+                            const baseUrl = localStorage.getItem('apiBaseUrl') || 'http://127.0.0.1:5000';
+                            console.log('Using API base URL:', baseUrl);
+                            
+                            // Create headers object with proper user ID
+                            const headers = {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'Origin': window.location.origin,
+                                'Cache-Control': 'no-cache'
+                            };
+                            
+                            // Only add X-User-ID if we have a valid value (not undefined or null)
+                            if (userId && userId !== 'undefined' && userId !== 'null') {
+                                headers['X-User-ID'] = userId;
+                                console.log('Setting X-User-ID header:', userId);
+                            } else {
+                                console.warn('Not setting X-User-ID header due to invalid value:', userId);
+                            }
+                            
+                            console.log('Fetching user posts with headers:', headers);
+                            const response = await fetch(`${baseUrl}/api/users/profile/posts`, {
+                                method: 'GET',
+                                headers: headers,
+                                credentials: 'include',
+                                mode: 'cors',
+                                cache: 'no-store'
+                            });
+
+                            console.log('Response status:', response.status);
+                            
+                            if (response.status === 401 || response.status === 403) {
+                                console.error('Authentication error:', response.status);
+                                window.location.href = 'login.html';
+                                return;
+                            }
+
+                            if (!response.ok) {
+                                throw new Error(`HTTP error! status: ${response.status}`);
+                            }
+
+                            const data = await response.json();
+                            console.log('Posts data:', data);
+                            
+                            if (data.success) {
+                                displayPosts(data.posts);
+                            } else {
+                                throw new Error(data.error || 'Failed to fetch posts');
+                            }
+                        } catch (error) {
+                            console.error('Error loading posts:', error);
+                            document.querySelector('.list').innerHTML = `
+                                <p class="error">Failed to load posts: ${error.message}</p>
+                                <button class="btn" onclick="loadPosts()">Try Again</button>
+                            `;
+                        }
+                    }
+
+                    function displayPosts(posts) {
+                        const postsContainer = document.querySelector('.list');
+                        const noPostsMessage = document.getElementById('no-posts');
+
+                        if (!posts || posts.length === 0) {
+                            postsContainer.innerHTML = '';
+                            noPostsMessage.style.display = 'block';
+                            return;
+                        }
+
+                        noPostsMessage.style.display = 'none';
+                        postsContainer.innerHTML = posts.map(post => `
+                            <article class="post-card">
+                                <div class="post-header">
+                                    <strong>${post.title}</strong> 
+                                    <div class="badges">
+                                        ${post.type === 'item' ? `
+                                            <span class="badge">${post.condition || 'N/A'}</span>
+                                            ${post.price ? `<span class="badge price">$${post.price}</span>` : ''}
+                                        ` : ''}
+                                        ${post.category ? `<span class="badge category">${post.category}</span>` : ''}
+                                        <span class="badge status">${post.status || 'Available'}</span>
+                                    </div>
+                                </div>
+                                <p class="post-body">${post.description}</p>
+                                ${post.images && post.images.length > 0 ? `
+                                    <div class="post-images">
+                                        <img src="${post.images[0]}" alt="Post image" class="post-image">
+                                        ${post.images.length > 1 ? `<span class="more-images">+${post.images.length - 1} more</span>` : ''}
+                                    </div>
+                                ` : ''}
+                                <div class="post-details">
+                                    <small class="text-muted">Posted: ${new Date(post.created_at).toLocaleDateString()}</small>
+                                </div>
+                                <div class="actions">
+                                    <a class="btn secondary" href="exchange_post.html?id=${post._id}">View</a>
+                                    <button class="btn" onclick="editPost('${post._id}')">Edit</button>
+                                    <button class="btn btn-danger" onclick="deletePost('${post._id}')">Delete</button>
+                                </div>
+                            </article>
+                        `).join('');
+                    }
+                    
+                    // Function to handle editing a post
+                    async function editPost(postId) {
+                        console.log('Editing post with ID:', postId);
+                        // Redirect to the edit page with the post ID
+                        window.location.href = `itemPost_edit.html?id=${postId}`;
+                    }
+
+                    async function deletePost(postId) {
+                        if (!confirm('Are you sure you want to delete this post?')) {
+                            return;
+                        }
+
+                        try {
+                            // First get the authenticated user ID for consistency
+                            const userId = await checkAuth();
+                            if (!userId) {
+                                console.error('Authentication failed for delete');
+                                window.location.href = 'login.html';
+                                return;
+                            }
+                            
+                            const baseUrl = localStorage.getItem('apiBaseUrl') || 'http://127.0.0.1:5000';
+                            console.log('Using API base URL for delete:', baseUrl);
+                            
+                            // Create headers object with proper user ID
+                            const headers = {
+                                'Content-Type': 'application/json',
+                                'Accept': 'application/json',
+                                'Origin': window.location.origin,
+                                'Cache-Control': 'no-cache'
+                            };
+                            
+                            // Only add X-User-ID if we have a valid value (not undefined or null)
+                            if (userId && userId !== 'undefined' && userId !== 'null') {
+                                headers['X-User-ID'] = userId;
+                                console.log('Setting X-User-ID header for delete:', userId);
+                            } else {
+                                console.warn('Not setting X-User-ID header for delete due to invalid value:', userId);
+                            }
+                            
+                            const response = await fetch(`${baseUrl}/api/posts/${postId}`, {
+                                method: 'DELETE',
+                                headers: headers,
+                                credentials: 'include',
+                                mode: 'cors',
+                                cache: 'no-store'
+                            });
+
+                            if (response.status === 401 || response.status === 403) {
+                                window.location.href = 'login.html';
+                                return;
+                            }
+
+                            if (response.ok) {
+                                // Reload posts after successful deletion
+                                loadPosts();
+                            } else {
+                                const data = await response.json();
+                                alert(data.error || 'Failed to delete post');
+                            }
+                        } catch (error) {
+                            console.error('Error deleting post:', error);
+                            alert('Failed to delete post. Please try again.');
+                        }
+                    }
+
+                    // Load posts when page loads
+                    document.addEventListener('DOMContentLoaded', loadPosts);
+                </script>
+            </div>
+        </div>
+    </body>
+</html>
+
+                    // Load all posts when page loads
+                    document.addEventListener('DOMContentLoaded', () => loadPosts('all'));
+                
+                            <form class="inline" action="/item/2/delete" method="post" onsubmit="return confirm('Delete this post?')">
+                            <button class="btn btn-danger" type="submit">Delete</button>
+                </form>
+            </div>
+          </div>
+          <p class="post-body">Foldable chair.</p>
+
+          <div class="actions">
+            <a class="btn secondary" href="exchange_post.html">View</a>
+
+            <form class="inline" action="/item/2/delete" method="post">
+              <button class="btn btn-danger" type="button" onclick="handleDelete(this)">Delete</button>
+
+              <div class="popup">
+                <div class="popup-content">
+                  <p style="font-size:inherit;">Are you sure you want to delete?</p>
+                  <div class="popup-actions">
+                    <button type="button" class="btn-action" onclick="handleCancel(this)">cancel</button>
+                    <button type="button" class="btn-action" onclick="handleSubmit(this)">confirm</button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </article>
+      </div>
+
+      <p class="muted">You haven’t posted anything yet.</p>
+      <a class="btn secondary" href="additem.html">Create a post</a>
+    </div>
+  </div>
+
+  <script>
+
+        function smartBack() {
+            const base = location.pathname.replace(/[^\/]+$/, "");
+            location.href = base + "profile.html";
+        }
+  
+
+    /**
+     * Show popup and lock body scroll.
+     */
+    function openPopup(popupEl){
+      popupEl.style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    /**
+     * Hide popup and restore scroll.
+     */
+    function closePopup(popupEl){
+      popupEl.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * When clicking "Delete", open the popup that belongs to this post.
+     * Uses `closest('article')` to locate the current card context.
+     */
+    function handleDelete(btn){
+      const card = btn.closest('article');
+      const popup = card.querySelector('.popup');
+      openPopup(popup);
+
+      // Close popup if clicking outside (on the mask)
+      const onMask = (e)=>{ 
+        if(e.target === popup){
+          closePopup(popup);
+          popup.removeEventListener('click', onMask);
+        }
+      };
+      popup.addEventListener('click', onMask);
+
+      // Allow ESC key to close popup
+      const onEsc = (e)=>{
+        if(e.key === 'Escape'){
+          closePopup(popup);
+          window.removeEventListener('keydown', onEsc);
+        }
+      };
+      window.addEventListener('keydown', onEsc);
+    }
+
+    /**
+     * Cancel button: close popup only.
+     */
+    function handleCancel(btn){
+      const popup = btn.closest('.popup');
+      closePopup(popup);
+    }
+
+    /**
+     * Confirm button: close popup and submit the corresponding form.
+     */
+    function handleSubmit(btn){
+      const popup = btn.closest('.popup');
+      const form = btn.closest('form');
+      closePopup(popup);
+      form.submit();
+    }
+  </script>
+</body>
+</html>
