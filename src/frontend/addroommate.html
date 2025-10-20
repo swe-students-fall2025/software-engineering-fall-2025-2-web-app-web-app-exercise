@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="common_style.css">
+  <title>🏡 CasaConnect — Add roommate post</title>
+  <!-- same form -->
+  <style>
+
+    .tabs {
+      display: flex;
+      margin: 8px 0 14px;
+    }
+
+    .tab {
+      flex: 1;
+      text-align: center;
+      padding: 10px 12px;
+      font-weight: 700;
+      border-radius: 8px 8px 0 0;
+      text-decoration: none;
+      display: block;
+    }
+
+    .tab.active {
+      background: #111;
+      color: #fff;
+    }
+
+    .tab.muted {
+      background: #dcdcdc;
+      color: #6b6b6b;
+    }
+
+    .post-form {
+      padding: 10px 4px 2px;
+    }
+
+    .label {
+      font-weight: 700;
+      margin: 14px 0 6px;
+    }
+
+    .input,
+    .select-wrap,
+    .textarea {
+      width: 100%;
+      border-radius: 6px;
+      background: #e6e6e6;
+      border: 0;
+      outline: 0;
+    }
+
+    .input {
+      height: 38px;
+      padding: 8px 10px;
+    }
+
+    .textarea {
+      height: 120px;
+      padding: 10px;
+      resize: vertical;
+    }
+
+    .select-wrap {
+      position: relative;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      margin-bottom: 2px;
+      background: #e6e6e6;
+      border-radius: 6px;
+    }
+
+    select {
+      appearance: none;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0 44px 0 10px;
+      font: inherit;
+      color: #222;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-caret {
+      position: absolute;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: 40px;
+      background: #111;
+      color: #fff;
+      display: grid;
+      place-items: center;
+      border-radius: 0 6px 6px 0;
+      pointer-events: none;
+      font-size: 40px;
+    align-content: center;
+    }
+
+    .dropzone {
+      border-radius: 10px;
+      background: var(--drop);
+      height: 260px;
+      display: grid;
+      place-items: center;
+      border: 3px solid #6aa2ff;
+      color: #000;
+      font-weight: 800;
+      margin-bottom: 16px;
+      user-select: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .dropzone.preview {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dropzone .remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(17, 17, 17, .85);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-size: 12px;
+      padding: 6px 8px;
+      cursor: pointer;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      padding: 18px 0 6px;
+    }
+
+    .btn-post {
+      background: #111;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 36px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body id="add-roommate-body" class="no-footer">
+  <div class="screen">
+    <div class="phone">
+      <div class="topbar">
+        <button class="btn-back" type="button" onclick="smartBack()">Back</button>
+      </div>
+
+      <!-- roommate active -->
+      <div class="tabs" role="tablist" aria-label="Post type">
+        <a class="tab muted" href="additem.html" role="tab" aria-selected="false">item exchange</a>
+        <a class="tab active" href="addroommate.html" role="tab" aria-selected="true">roommate match</a>
+      </div>
+
+      <!-- parameters -->
+      <form id="postForm" class="form" action="http://localhost:5000/api/roommates" method="post">
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Insert Image">Insert Image</div>
+        <input id="imageInput" type="file" name="images" accept="image/*" hidden multiple />
+
+        <div class="label">Title</div>
+        <input class="input" type="text" name="title" placeholder="Add title..." required />
+
+        <div class="label">Years to be Roommate</div>
+        <div class="select-wrap">
+          <select name="year" aria-label="Year" required>
+            <option value="" disabled selected>Choose year</option>
+            <option>0.5</option>
+            <option>1</option>
+            <option>1.5</option>
+            <option>2</option>
+            <option>2.5</option>
+          </select>
+           <img class="select-caret" src="../assets/Chevron down.svg" alt="caret icon">
+        </div>
+
+        <div class="label">Place to live</div>
+        <input class="input" type="text" name="place_to_live" placeholder="e.g., Brooklyn, off-campus, links to housing" required />
+
+        <div class="label">Add description...</div>
+        <textarea class="textarea" name="description" placeholder="Add description..." required></textarea>
+
+        <div class="actions">
+          <button class="btn btn-post" type="submit"><span>Post</span></button>
+        </div>
+      </form>
+
+      <div class="footer">© CTRL Squad, 2025</div>
+    </div>
+  </div>
+
+  <!-- Back logic -->
+<script>
+function smartBack() {
+  const params = new URLSearchParams(location.search);
+  const from = params.get("from");
+  const base = location.pathname.replace(/[^\/]+$/, "");
+  const map  = { profile: "profile.html", home: "home.html", posts: "search.html" };
+
+  // 1) If "from" parameter is present and valid, go there
+  if (from && map[from]) { location.href = base + map[from]; return; }
+
+  // 2) If referrer is same-origin and NOT an add page, go there
+  const sameOriginRef =
+    document.referrer && (() => { try { return new URL(document.referrer).origin === location.origin } catch { return false }})();
+  const isAdd = (url) => /(additem\.html|addroommate\.html)$/.test(new URL(url, location.origin).pathname);
+
+  if (sameOriginRef && document.referrer && !isAdd(document.referrer)) {
+    location.href = document.referrer; return;
+  }
+
+  // 3) Otherwise jump to the last non-add page we saved
+  const lastNonAdd = sessionStorage.getItem('lastNonAdd');
+  if (lastNonAdd && !isAdd(lastNonAdd) && lastNonAdd !== location.href) {
+    location.href = lastNonAdd; return;
+  }
+
+  // 4) Final fallback
+  location.href = base + "home.html";
+}
+</script>
+
+  <!-- submit parameters -->
+<script>
+(function () {
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('imageInput');
+  const form = document.getElementById('postForm');
+
+  const MAX_MB = 5;
+  const ACCEPTED = ['image/png', 'image/jpeg', 'image/jpg', 'image/webp', 'image/gif'];
+
+  // --- Image preview setup ---
+  const openPicker = () => fileInput.click();
+  dropzone.addEventListener('click', openPicker);
+  dropzone.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPicker(); }
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    if (!ACCEPTED.includes(file.type)) { alert('Please upload png/jpg/jpeg/webp/gif'); fileInput.value = ''; return; }
+    if (file.size / (1024 * 1024) > MAX_MB) { alert('Maximum file size is 5MB'); fileInput.value = ''; return; }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      dropzone.classList.add('preview');
+      dropzone.innerHTML = `
+        <img src="${reader.result}" alt="preview"
+             style="width:100%;height:100%;object-fit:contain;border-radius:8px"/>
+        <button type="button" class="remove-btn" aria-label="Remove image">Remove</button>`;
+      dropzone.querySelector('.remove-btn').addEventListener('click', () => {
+        dropzone.classList.remove('preview');
+        dropzone.innerHTML = 'Insert Image';
+        fileInput.value = '';
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // --- Drag and drop styling ---
+  ['dragenter', 'dragover'].forEach(evt => dropzone.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); dropzone.style.outline = '3px solid #6aa2ff';
+  }));
+  ['dragleave', 'drop'].forEach(evt => dropzone.addEventListener(evt, e => {
+    e.preventDefault(); e.stopPropagation(); dropzone.style.outline = 'none';
+  }));
+  dropzone.addEventListener('drop', e => {
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    fileInput.files = dt.files;
+    fileInput.dispatchEvent(new Event('change'));
+  });
+
+  // --- Submit form ---
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+      // disable button to prevent double submit
+    const btn = form.querySelector('.btn-post');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'Posting...';
+
+  try {
+      const formData = new FormData(form);
+      const title = (formData.get('title') || '').trim();
+      const description = (formData.get('description') || '').trim();
+      const location = (formData.get('place_to_live') || '').trim();
+      const year = formData.get('year');
+
+      if (!title || !description) {
+        alert('Title and Description are required.');
+        btn.disabled = false;
+        btn.querySelector('span').textContent = 'Post';
+        return;
+      }
+    // Convert images to Base64 URLs
+    const images = [];
+    if (fileInput.files.length > 0) {
+      for (const file of fileInput.files) {
+        const reader = new FileReader();
+        await new Promise(resolve => {
+          reader.onload = () => { images.push(reader.result); resolve(); };
+          reader.readAsDataURL(file);
+        });
+      }
+    }
+
+    // Construct preferences
+    const preferences = [];
+    if (year) preferences.push(`years:${year}`);
+    if (location) {
+      const onCampus = location.toLowerCase().includes('campus');
+      preferences.push(onCampus ? 'on_campus' : 'off_campus');
+    }
+
+    // --- Payload matches your backend nomenclature ---
+    const roommateData = {
+      title,
+      description,
+      preferences,
+      location,
+      images
+    };
+
+    
+      const res = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include', // send cookies for @login_required
+        body: JSON.stringify(roommateData)
+      });
+
+  // interpret response safely
+  const text = await res.text();
+  let data = {};
+  try { data = text ? JSON.parse(text) : {}; } catch {}
+
+  // handle auth
+    if (res.status === 401) {
+    alert('You must be logged in. Please sign in and try again.');
+    return;
+  }
+  const isSuccess = (res.status === 201 || res.status === 200) &&
+                    (data.success === true || data.ok === true);
+
+  if (!isSuccess) {
+    alert(data.error || `Request failed (${res.status})`);
+    return;
+  }
+
+  alert('Roommate post created!');
+  window.location.href = 'profile_posts.html';
+  
+  } catch (error) {
+    console.error('Error:', error);
+    alert(error.message || 'Failed to create roommate post. Please try again later.');
+  } finally {
+    btn.disabled = false;
+    btn.querySelector('span').textContent = 'Post';
+  }
+});
+})();
+
+</script>
+</body>
+
+</html>

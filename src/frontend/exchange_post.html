@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CasaConnect — Item Post Detail</title>
+  <link rel="stylesheet" href="common_style.css" />
+
+  <style>
+    .phone {
+      padding-top: 28px;
+    }
+
+    .after-topbar {
+      margin-top: 0;
+    }
+
+    .wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .skel-line {
+      background: #e6e6e6;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #111;
+      font-weight: 700;
+    }
+
+    .img-skel {
+      width: 100%;
+      height: 320px;
+      background: #d9d9d9;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      color: #111;
+      text-align: center;
+    }
+
+    .block {
+      background: #e6e6e6;
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: #111;
+    }
+
+    .block.title {
+      font-weight: 700;
+    }
+
+    .block.desc {
+      min-height: 200px;
+      line-height: 1.5;
+      width: 100%;
+    }
+
+    .meta-small {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    .btn-action {
+      text-decoration: none;
+      color: #fff;
+      background: #000;
+      border: 2px solid #000;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 16px;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-status {
+      background: #555;
+      pointer-events: none;
+      text-decoration: none;
+      color: #fff;
+      border: 2px solid #555;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-weight: 800;
+      font-size: 16px;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px; 
+    }
+
+    .like-badge {
+      font-weight: 800;
+    }
+
+    /* ===== Popup styles ===== */
+    .popup {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+    }
+
+    .popup-content {
+      background: #fff;
+      width: min(92vw, 360px);
+      margin: 10% auto;
+      padding: 0px;
+      border: 1px solid #888;
+      border-radius: 12px;
+    }
+
+    .popup-frame {
+      padding: 18px;
+      padding-bottom: 0px;
+    }
+
+    .popup-content label {
+      font-weight: 700;
+      display: block;
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .popup-content textarea {
+      width: 100%;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      padding: 8px;
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .popup-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid rgba(60,60,67,.29);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .btn-popup{
+      flex: 1;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      color: var(--ink-1);
+      font-size: 17px;
+      font-weight: 500;
+      padding: 12px 0;
+      cursor: pointer;
+    }
+
+    .btn-strong {
+      font-weight: 700;
+    }
+
+    .btn-popup-danger {
+      color: #ff3b30;
+    }
+
+    .btn-danger {
+      background: #c93b3b;
+      color: #fff;
+    }
+
+
+    .btn-popup + .btn-popup {
+      border-left: 1px solid rgba(60,60,67,.29);
+    }
+
+
+    @media (max-width: 360px) {
+      .img-skel {
+        height: 320px;
+      }
+    }
+  </style>
+</head>
+
+<body class="no-footer">
+  <div class="screen">
+    <main class="phone">
+      <div class="topbar">
+        <button class="btn-back" type="button" onclick="smartBack()">Back</button>
+      </div>
+
+      <div class="after-topbar">
+        <div class="wrap">
+          <div class="skel-line" id="username">Loading...</div>
+          <div class="img-skel" id="postImage">Loading...</div>
+          <div class="block title" id="postTitle">Loading...</div>
+          <div class="block desc" id="postDescription">Loading...</div>
+          <div class="meta-small" id="postMeta">Loading...</div>
+
+          <div class="actions">
+            <!-- favorites -->
+            <button class="btn-action" id="favBtn" type="button">
+              <span>favorites</span><span class="like-badge" id="likeCount">(0)</span>
+            </button>
+
+            <!-- exchange opens popup -->
+            <button class="btn-action" id="exchangeBtn" type="button">exchange</button>
+
+            <!-- if user already sent exchange request, show status -->
+            <button class="btn-status" id="exchangeStatus" type="button" style="display: none">exchanged</button>
+            
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Popup -->
+  <div id="popup" class="popup" aria-hidden="true">
+    <div class="popup-content" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+     
+       <form id="exchangeForm">
+        <div class="popup-frame">
+          <label id="popupTitle" for="message">Are you sure to exchange? Enter your contacts:</label>
+          <textarea id="message" name="message" placeholder="Write your contacts here..."></textarea>
+        </div>
+        <div class="popup-actions">
+          <button type="button" class="btn-popup" id="cancelBtn">cancel</button>
+          <button type="submit" class="btn-popup btn-strong" id="confirmBtn">confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Get post ID from URL parameters and load post details
+    function getPostId() {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get('id');
+    }
+
+    async function loadPostDetails() {
+      const postId = getPostId();
+      if (!postId) {
+        console.error('No post ID provided');
+        return;
+      }
+
+      try {
+        const response = await fetch(`http://localhost:5000/api/posts/${postId}`, {
+          credentials: 'include' // This is needed to include cookies
+        });
+        if (!response.ok) {
+          throw new Error('Failed to fetch post details');
+        }
+
+        const post = await response.json();
+        
+        // Update UI elements with post data
+        document.getElementById('username').textContent = post.author_name || 'Unknown User';
+        document.getElementById('postTitle').textContent = post.title || 'No Title';
+        document.getElementById('postDescription').textContent = post.description || 'No Description';
+        document.getElementById('postMeta').textContent = `Last edited ${new Date(post.updated_at || post.created_at).toLocaleString()}`;
+
+        // Update image if available
+        const imageElement = document.getElementById('postImage');
+        if (post.images && post.images.length > 0) {
+          imageElement.style.backgroundImage = `url(${post.images[0]})`;
+          imageElement.style.backgroundSize = 'cover';
+          imageElement.style.backgroundPosition = 'center';
+          imageElement.textContent = '';
+        } else {
+          imageElement.textContent = 'No Image Available';
+        }
+
+        // Update favorite count
+        document.getElementById('likeCount').textContent = `(${post.favorites || 0})`;
+
+        // Check if user has already sent exchange request
+        if (post.exchangeStatus === 'requested') {
+          document.getElementById('exchangeBtn').style.display = 'none';
+          document.getElementById('exchangeStatus').style.display = 'inline-flex';
+        }
+      } catch (error) {
+        console.error('Error loading post details:', error);
+        alert('Failed to load post details. Please try again later.');
+      }
+    }
+
+    // Load post details when page loads
+    window.addEventListener('load', loadPostDetails);
+
+    // Smart back
+    function smartBack() {
+      if (document.referrer && document.referrer !== location.href) {
+        history.back();
+      } else {
+        const base = location.pathname.replace(/[^\/]+$/, "");
+        location.href = base + "home.html";
+      }
+    }
+
+    function applyTopbarOffset() {
+      const topbar = document.querySelector('.topbar');
+      const after = document.querySelector('.after-topbar');
+      if (!topbar || !after) return;
+      const h = Math.ceil(topbar.getBoundingClientRect().height);
+      const extra = 8;
+      after.style.marginTop = (h + extra) + 'px';
+    }
+    window.addEventListener('load', applyTopbarOffset);
+    window.addEventListener('resize', applyTopbarOffset);
+
+    // favorites demo
+    (function setupLike() {
+      const btn = document.getElementById('favBtn');
+      const countEl = document.getElementById('likeCount');
+      let count = 0;
+      btn.addEventListener('click', () => {
+        count += 1;
+        countEl.textContent = `(${count})`;
+      });
+    })();
+
+    // ===== Popup logic =====
+    const popup = document.getElementById('popup');
+    const openBtn = document.getElementById('exchangeBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const form = document.getElementById('exchangeForm');
+
+    function openPopup() {
+      popup.style.display = 'block';
+      popup.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden'; 
+      setTimeout(() => document.getElementById('message').focus(), 0);
+    }
+
+    function closePopup() {
+      popup.style.display = 'none';
+      popup.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    // open
+    openBtn.addEventListener('click', openPopup);
+
+    // cancel
+    function handleCancel() { closePopup(); }
+    cancelBtn.addEventListener('click', handleCancel);
+
+    // confirm -> submit then, replaceable by API
+    function handleSubmit(e) {
+      if (e) e.preventDefault();
+      const msg = document.getElementById('message').value.trim();
+      
+      closePopup();
+      // link to request_sent.html
+      const base = location.pathname.replace(/[^\/]+$/, "");
+      location.href = base + "request_sent.html";
+    }
+    form.addEventListener('submit', handleSubmit);
+
+    popup.addEventListener('click', (ev) => {
+      if (ev.target === popup) closePopup();
+    });
+
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && popup.style.display === 'block') closePopup();
+    });
+  </script>
+</body>
+
+</html>
