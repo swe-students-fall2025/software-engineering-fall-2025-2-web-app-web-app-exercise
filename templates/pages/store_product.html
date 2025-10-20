@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Store Product Page{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid px-3">
+        <!-- Product Image -->
+        <div class="row mb-3">
+            <div class="col-12">
+                <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        <div class="carousel-item active">
+                            <img src="product.jpg" class="d-block w-100 carousel-img" alt="Product image 1">
+                        </div>
+                        <div class="carousel-item">
+                            <img src="product.jpg" class="d-block w-100 carousel-img" alt="Product image 2">
+                        </div>
+                        <div class="carousel-item">
+                            <img src="product.jpg" class="d-block w-100 carousel-img" alt="Product image 3">
+                        </div>
+                    </div>
+                    <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Previous</span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                        <span class="visually-hidden">Next</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Product Details -->
+        <div class="row">
+            <div class="col-12">
+                <div class="product-details">
+                    <div class="product-header">
+                        <h1 class="product-title mb-2">{{product.name}}</h1>
+                        
+                        
+                        <div class="product-average-rating mb-2">
+                            {% if avg_r is none or num_r == 0 %}
+                            <span class="text-muted">No ratings yet</span>
+                            {% else %}
+                            <span class="rating-stars-display">
+                                {% for i in range(1, 6) %}
+                                    {% if avg_r >= i %}
+                                    ★
+                                    {% elif avg_r >= i - 0.5 %}
+                                    ☆
+                                    {% else %}
+                                    ☆
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            <span class="rating-score">{{avg_r}}</span>
+                            <span class="rating-count">({{num_r}} ratings)</span>
+                            {% endif %}
+                        </div>
+                        <div class="price-update-row d-flex justify-content-between align-items-center mb-3">
+                            <p class="price h4 text-primary mb-0">${{product.price}} / lb</p>
+                            <a href="{{ url_for('upload', product_id = product_id, sid = sid) }}" class="update-price-link">Update Price</a>
+                        </div>
+                        
+                        <div class="store-info mb-3">
+                            <strong>Sold by:</strong> 
+                            <a href="{{ url_for('store', sid = sid) }}" class="store-link">{{store.name}}</a>
+                            <span class="distance">• {{store.distance}} km away</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Comment List Section -->
+                <div class="comment-list-section">
+                    <h3 class="comment-list-title">Customer Reviews</h3>
+                    
+                    {% if reviews and reviews|length > 0 %}
+                        {# --- Preview: first review --- #}
+                        {% set first = reviews[0] %}
+                        <div class="comment-preview">
+                        <div class="comment-item">
+                            <div class="comment-header">
+                            <div class="comment-user">
+                                {{ first.username | default("Anonymous") }}
+                            </div>
+                            <div class="comment-rating">
+                                <span class="rating-stars-display">
+                                {% set rv = first.rating or 0 %}
+                                {% for i in range(1, 6) %}
+                                    {% if rv >= i %}
+                                    ★
+                                    {% elif rv >= i - 0.5 %}
+                                    ☆
+                                    {% else %}
+                                    ☆
+                                    {% endif %}
+                                {% endfor %}
+                                </span>
+                                <span class="rating-score">{{ (first.rating or 0)|round(1) }}</span>
+                            </div>
+                            </div>
+                            <div class="comment-content">
+                            {{ first.comment or "—" }}
+                            </div>
+                        </div>
+                        </div>
+
+                        {# --- Collapsible: the rest --- #}
+                        {% set rest = reviews[1:] %}
+                        <div class="comment-list-collapsible" id="commentListCollapsible" style="display:none;">
+                        {% for c in rest %}
+                            <div class="comment-item">
+                            <div class="comment-header">
+                                <div class="comment-user">
+                                {{ c.username | default("Anonymous") }}
+                                </div>
+                                <div class="comment-rating">
+                                <span class="rating-stars-display">
+                                    {% set rv = c.rating or 0 %}
+                                    {% for i in range(1, 6) %}
+                                    {% if rv >= i %}
+                                        ★
+                                    {% elif rv >= i - 0.5 %}
+                                        ☆
+                                    {% else %}
+                                        ☆
+                                    {% endif %}
+                                    {% endfor %}
+                                </span>
+                                <span class="rating-score">{{ (c.rating or 0)|round(1) }}</span>
+                                </div>
+                            </div>
+                            <div class="comment-content">
+                                {{ c.comment or "—" }}
+                            </div>
+                            </div>
+                        {% endfor %}
+                        </div>
+
+                        <!-- Expand/Collapse Button for Comments -->
+                        <div class="expand-button-container">
+                        <button class="expand-button" type="button" onclick="toggleCommentList()">
+                            <span class="expand-text">Expand all reviews</span>
+                            <span class="expand-icon">▼</span>
+                        </button>
+                        </div>
+
+                    {% else %}
+                        <div class="text-muted">No reviews yet</div>
+                    {% endif %}
+                </div>
+                
+                <!-- Rating & Comment Section -->
+                <div class="rating-section">
+                    <h5 class="mb-3">Rate & Review this product</h5>
+                    <form action="{{ url_for('rating', target = 'product', target_id = product_id) }}" method="post">
+                        <input type="hidden" name="sid" value="{{ sid }}">
+                        <div class="rating-stars mb-3">
+                        <input type="radio" id="star5" name="rating" value="5">
+                        <label for="star5">★</label>
+                        <input type="radio" id="star4" name="rating" value="4">
+                        <label for="star4">★</label>
+                        <input type="radio" id="star3" name="rating" value="3">
+                        <label for="star3">★</label>
+                        <input type="radio" id="star2" name="rating" value="2">
+                        <label for="star2">★</label>
+                        <input type="radio" id="star1" name="rating" value="1">
+                        <label for="star1">★</label>
+                        </div>
+                        
+                        <div class="comment-section mb-3">
+                            <label for="comment" class="form-label">Your Review:</label>
+                            <textarea class="form-control" id="comment" name="comment" rows="4" 
+                                placeholder="Share your experience with this product..."></textarea>
+                        </div>
+
+                        <button type="submit" class="submit-review-btn btn btn-success w-100">
+                        Submit Review
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function toggleCommentList() {
+    const collapsible = document.getElementById('commentListCollapsible');
+    const expandButton = document.querySelector('.expand-button');
+    const expandText = expandButton.querySelector('.expand-text');
+    const expandIcon = expandButton.querySelector('.expand-icon');
+    
+    if (collapsible.style.display === 'none' || collapsible.style.display === '') {
+        collapsible.style.display = 'block';
+        expandText.textContent = 'Collapse all reviews';
+        expandIcon.textContent = '▲';
+    } else {
+        collapsible.style.display = 'none';
+        expandText.textContent = 'Expand all reviews';
+        expandIcon.textContent = '▼';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const commentCollapsible = document.getElementById('commentListCollapsible');
+    commentCollapsible.style.display = 'none';
+});
+</script>
+{% endblock %}
