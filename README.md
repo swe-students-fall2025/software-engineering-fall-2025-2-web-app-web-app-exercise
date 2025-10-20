@@ -1,19 +1,25 @@
-# Web Application Exercise
+# Web Application Exercise - Footprints Hiking Web App
 
-A little exercise to build a web application following an agile development process. See the [instructions](instructions.md) for more detail.
+## Team members
+[Connor Lee](https://github.com/Connorlee487)<br>
+[Susan Wang](https://github.com/sw5556)<br>
+[Khushboo Agarwal](https://github.com/KhushbooAgrawal190803)<br>
+[Catherine Yu](https://github.com/catherineyu2014)
 
 ## Product vision statement
 
-See instructions. Delete this line and place the Product Vision Statement here.
+Our Footprints web application provides a platform for hikers to browse trails, where users can quickly find, edit, and add trail routes. 
 
 ## User stories
 
-See instructions. Delete this line and place a link to the user stories here.
+[List of User Stories](https://github.com/swe-students-fall2025/2-web-app-supercoolapp/issues)
 
 ## Steps necessary to run the software
 
-See instructions. Delete this line and place instructions to download, configure, and run the software here.
+Use the command "python run.py" to download all necessary Python libraries and start the server. Once the server is running, press on the link to access our web app.
+
+This will install requirements from "requirements.txt" and then run "app.py" 
 
 ## Task boards
 
-See instructions. Delete this line and place a link to the task boards here.
+[Sprint 1 Task Board](https://github.com/orgs/swe-students-fall2025/projects/16) 
