@@ -4,16 +4,27 @@ A little exercise to build a web application following an agile development proc
 
 ## Product vision statement
 
-See instructions. Delete this line and place the Product Vision Statement here.
+Our webapp will help users manage their to-do lists and keep track of their daily activities in a streamlined, user-friendly format.
 
 ## User stories
 
-See instructions. Delete this line and place a link to the user stories here.
+https://github.com/swe-students-fall2025/2-web-app-damap/projects?query=is%3Aopen
 
 ## Steps necessary to run the software
 
-See instructions. Delete this line and place instructions to download, configure, and run the software here.
+1. git clone <your-repo-url>
+2. pip install -r requirements.txt
+3. Set up MongoDB
+4. Configure environment variables
+5. python app.py
+
+Should work through: http://localhost:5000
+
+Troubleshooting:
+1. Kill localhost process: lsof -ti:5000
+2. Kill python app: pkill -f "python.*app.py"
+
 
 ## Task boards
 
-See instructions. Delete this line and place a link to the task boards here.
+https://github.com/swe-students-fall2025/2-web-app-damap/projects?query=is%3Aopen
