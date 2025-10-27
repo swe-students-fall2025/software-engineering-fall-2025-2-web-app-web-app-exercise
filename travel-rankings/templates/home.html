@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Feed{% endblock %}
+
+{% block content %}
+<section class="feed">
+  <h2>For You</h2>
+  <div class="feed-grid">
+    {% for exp in experiences %}
+      {% include 'components/feed_card.html' %}
+    {% else %}
+      <p class="no-posts">No posts from your friends yet! 🌍 Explore and connect to see their latest adventures.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/feed.js') }}"></script>
+{% endblock %}
